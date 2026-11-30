@@ -45,11 +45,28 @@
           </span>
         </button>
 
+        <div id="thrustMeter" class="thrust-meter hidden">
+          <div class="meter-heading">
+            <span class="stat-label">Velocity</span>
+            <strong><span id="speedReadout">0</span>%</strong>
+          </div>
+          <div class="meter-track" role="meter" aria-label="Current velocity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="speedFill" class="meter-fill"></div>
+          </div>
+          <div class="boost-heading">
+            <span><kbd>SPACE</kbd> Boost</span>
+            <strong id="boostStatus">READY</strong>
+          </div>
+          <div class="boost-track">
+            <div id="boostFill" class="boost-fill"></div>
+          </div>
+        </div>
+
         <div id="startScreen" class="overlay">
           <div class="panel">
             <div class="eyebrow">SECTOR 7</div>
             <h1>ORBIT<br /><em>DASH</em></h1>
-            <p>Collect the energy cores. Avoid the void.</p>
+            <p>Drift through distant worlds. Gather energy and dodge the cosmic hazards.</p>
             <button id="startButton" class="primary-button" type="button">
               <span>Launch</span>
               <span class="button-arrow">→</span>

@@ -120,6 +120,103 @@ canvas {
   opacity: 0;
 }
 
+.thrust-meter {
+  position: absolute;
+  z-index: 4;
+  bottom: 20px;
+  left: 22px;
+  width: 194px;
+  padding: 10px 12px;
+  border: 1px solid rgba(103, 232, 249, 0.22);
+  border-radius: 8px;
+  color: var(--ink);
+  background: rgba(8, 10, 28, 0.72);
+  transition: opacity 160ms ease;
+}
+
+.thrust-meter.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.meter-heading,
+.boost-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.meter-heading strong {
+  color: var(--cyan);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-track,
+.boost-track {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.meter-track {
+  margin-top: 5px;
+}
+
+.meter-fill,
+.boost-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cyan);
+  box-shadow: 0 0 8px rgba(103, 232, 249, 0.75);
+  transition: width 80ms linear;
+}
+
+.boost-heading {
+  margin: 8px 0 4px;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.boost-heading kbd {
+  color: var(--ink);
+  font: inherit;
+}
+
+.boost-heading strong {
+  color: var(--cyan);
+  font-size: 8px;
+}
+
+.boost-track {
+  height: 2px;
+}
+
+.boost-fill {
+  background: #a68bff;
+  box-shadow: 0 0 7px rgba(166, 139, 255, 0.7);
+}
+
+.thrust-meter.boosting {
+  border-color: rgba(255, 79, 216, 0.46);
+}
+
+.thrust-meter.boosting .meter-heading strong,
+.thrust-meter.boosting .boost-heading strong {
+  color: var(--pink);
+}
+
+.thrust-meter.boosting .meter-fill {
+  background: var(--pink);
+  box-shadow: 0 0 8px rgba(255, 79, 216, 0.8);
+}
+
 .phase-button {
   position: absolute;
   z-index: 4;
@@ -393,6 +490,26 @@ h2 em {
   .phase-button {
     right: 14px;
     bottom: 14px;
+    min-width: 134px;
+    gap: 7px;
+    padding: 8px;
+  }
+
+  .phase-key {
+    width: 26px;
+    height: 26px;
+  }
+
+  .phase-copy .stat-label {
+    font-size: 7px;
+    letter-spacing: 0.12em;
+  }
+
+  .thrust-meter {
+    left: 14px;
+    bottom: 14px;
+    width: 142px;
+    padding: 8px;
   }
 
   .controls {
