@@ -12,6 +12,8 @@ const ui = {
   hud: document.getElementById("hud"),
   startButton: document.getElementById("startButton"),
   restartButton: document.getElementById("restartButton"),
+  phaseButton: document.getElementById("phaseButton"),
+  phaseStatus: document.getElementById("phaseStatus"),
   soundButton: document.getElementById("soundButton"),
   soundIcon: document.getElementById("soundIcon"),
 };
@@ -89,6 +91,9 @@ function startGame() {
   player.vx = 0;
   player.vy = 0;
   player.boost = 0;
+  player.phaseTime = 0;
+  player.phaseCooldown = 0;
+  keys.clear();
   voids.length = 0;
   cores.length = 0;
   particles.length = 0;
@@ -97,6 +102,8 @@ function startGame() {
   ui.startScreen.classList.add("hidden");
   ui.gameOverScreen.classList.add("hidden");
   ui.hud.classList.remove("hidden");
+  ui.phaseButton.classList.remove("hidden");
+  updatePhaseStatus();
   lastTime = performance.now();
   ensureAudio();
   playTone(330, 0.08, "sine", 0.05);
@@ -111,6 +118,7 @@ function endGame() {
   ui.finalScore.textContent = score;
   ui.finalBest.textContent = best;
   ui.gameOverScreen.classList.remove("hidden");
+  ui.phaseButton.classList.add("hidden");
   playTone(90, 0.35, "sawtooth", 0.055);
   shake = 14;
   flash = 1;
@@ -136,6 +144,35 @@ function playTone(frequency, duration, type = "sine", volume = 0.03) {
   gain.connect(audioContext.destination);
   oscillator.start();
   oscillator.stop(audioContext.currentTime + duration);
+}
+
+function activateQuantumPhase() {
+  if (!running || player.phaseCooldown > 0) return;
+  player.phaseTime = 0.85;
+  player.phaseCooldown = 4.5;
+  addBurst(player.x, player.y, "#ff4fd8", 14);
+  playTone(680, 0.16, "sine", 0.045);
+  updatePhaseStatus();
+}
+
+function updatePhaseStatus() {
+  const active = player.phaseTime > 0;
+  const ready = player.phaseCooldown <= 0;
+  const state = active ? "active" : ready ? "ready" : "cooldown";
+  const label = active ? "TUNNELING" : ready ? "READY" : `${Math.ceil(player.phaseCooldown)}s`;
+
+  ui.phaseButton.classList.remove("active", "ready", "cooldown");
+  ui.phaseButton.classList.add(state);
+  ui.phaseButton.disabled = !running || !ready;
+  ui.phaseStatus.textContent = label;
+  ui.phaseButton.setAttribute(
+    "aria-label",
+    active
+      ? "Quantum phase active. Tunneling through hazards."
+      : ready
+        ? "Quantum phase ready. Press Q to activate."
+        : `Quantum phase recharging. ${label} remaining.`,
+  );
 }
 
 function spawnVoid() {
@@ -202,6 +239,10 @@ function addBurst(x, y, color, count = 12) {
 }
 
 function update(dt) {
+  player.phaseTime = Math.max(0, player.phaseTime - dt);
+  player.phaseCooldown = Math.max(0, player.phaseCooldown - dt);
+  updatePhaseStatus();
+
   const boostActive = keys.has(" ") && player.boost < 1.3;
   const acceleration = boostActive ? 820 : 560;
   let inputX = 0;
@@ -253,7 +294,7 @@ function update(dt) {
       vy: -player.vy * 0.12 + (Math.random() - 0.5) * 18,
       life: 0.35,
       maxLife: 0.35,
-      color: boostActive ? "#ff4fd8" : "#67e8f9",
+      color: player.phaseTime > 0 ? "#ff4fd8" : boostActive ? "#ff4fd8" : "#67e8f9",
       radius: boostActive ? 3 : 2,
     });
   }
@@ -276,7 +317,10 @@ function update(dt) {
     item.y += item.vy * dt;
     item.spin += dt * 1.8;
 
-    if (Math.hypot(item.x - player.x, item.y - player.y) < item.radius + player.radius) {
+    if (
+      player.phaseTime <= 0 &&
+      Math.hypot(item.x - player.x, item.y - player.y) < item.radius + player.radius
+    ) {
       addBurst(player.x, player.y, "#ff4fd8", 28);
       endGame();
       return;
@@ -423,9 +467,18 @@ function draw() {
     ctx.translate(player.x, player.y);
     const angle = Math.atan2(player.vy, player.vx) + Math.PI / 2;
     ctx.rotate(angle);
-    ctx.shadowColor = "#67e8f9";
+    const phaseActive = player.phaseTime > 0;
+    ctx.shadowColor = phaseActive ? "#ff4fd8" : "#67e8f9";
     ctx.shadowBlur = 18;
-    ctx.fillStyle = "#dffcff";
+    ctx.globalAlpha = phaseActive ? 0.7 : 1;
+    if (phaseActive) {
+      ctx.strokeStyle = "rgba(255, 79, 216, 0.8)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 20, 8, Math.sin(performance.now() * 0.012) * 0.3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = phaseActive ? "#ffe2f8" : "#dffcff";
     ctx.beginPath();
     ctx.moveTo(0, -16);
     ctx.lineTo(11, 11);
@@ -466,15 +519,20 @@ function loop(time) {
 window.addEventListener("resize", resize);
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
-  if (["arrowleft", "arrowright", "arrowup", "arrowdown", " ", "w", "a", "s", "d"].includes(key)) {
-    event.preventEventDefault?.();
-  }
-  if (["arrowleft", "arrowright", "arrowup", "arrowdown", " ", "w", "a", "s", "d"].includes(key)) {
+  const gameKeys = ["arrowleft", "arrowright", "arrowup", "arrowdown", " ", "w", "a", "s", "d", "q"];
+  if (gameKeys.includes(key)) {
     event.preventDefault();
   }
-  keys.add(key);
+  if (key === "q" && !event.repeat) activateQuantumPhase();
+  if (["arrowleft", "arrowright", "arrowup", "arrowdown", " ", "w", "a", "s", "d"].includes(key)) {
+    keys.add(key);
+  }
 });
 window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+window.addEventListener("blur", () => {
+  keys.clear();
+  pointer.active = false;
+});
 
 canvas.addEventListener("pointerdown", (event) => {
   pointer.active = true;
@@ -498,6 +556,7 @@ canvas.addEventListener("pointercancel", () => {
 
 ui.startButton.addEventListener("click", startGame);
 ui.restartButton.addEventListener("click", startGame);
+ui.phaseButton.addEventListener("click", activateQuantumPhase);
 ui.soundButton.addEventListener("click", () => {
   soundEnabled = !soundEnabled;
   ui.soundIcon.textContent = soundEnabled ? "♪" : "×";

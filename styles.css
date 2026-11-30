@@ -120,6 +120,95 @@ canvas {
   opacity: 0;
 }
 
+.phase-button {
+  position: absolute;
+  z-index: 4;
+  right: 22px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 154px;
+  padding: 9px 12px;
+  border: 1px solid rgba(103, 232, 249, 0.24);
+  border-radius: 8px;
+  color: var(--ink);
+  background: rgba(8, 10, 28, 0.72);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, opacity 160ms ease;
+}
+
+.phase-button:hover:not(:disabled) {
+  border-color: rgba(103, 232, 249, 0.68);
+  background: rgba(20, 26, 54, 0.92);
+}
+
+.phase-button:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.phase-button:disabled {
+  cursor: default;
+}
+
+.phase-button.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.phase-key {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(103, 232, 249, 0.44);
+  border-radius: 6px;
+  color: var(--cyan);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.phase-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.phase-copy .stat-label {
+  font-size: 8px;
+}
+
+.phase-copy strong {
+  color: var(--cyan);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.phase-button.active {
+  border-color: rgba(255, 79, 216, 0.7);
+  box-shadow: 0 0 20px rgba(255, 79, 216, 0.13);
+}
+
+.phase-button.active .phase-key,
+.phase-button.active .phase-copy strong {
+  border-color: rgba(255, 79, 216, 0.65);
+  color: var(--pink);
+}
+
+.phase-button.cooldown {
+  border-color: rgba(255, 255, 255, 0.09);
+  opacity: 0.72;
+}
+
+.phase-button.cooldown .phase-key,
+.phase-button.cooldown .phase-copy strong {
+  border-color: rgba(255, 255, 255, 0.18);
+  color: var(--muted);
+}
+
 .stat {
   display: flex;
   flex-direction: column;
@@ -299,6 +388,11 @@ h2 em {
 
   .hud {
     inset: 12px 14px auto;
+  }
+
+  .phase-button {
+    right: 14px;
+    bottom: 14px;
   }
 
   .controls {
